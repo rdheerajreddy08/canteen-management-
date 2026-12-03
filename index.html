@@ -99,8 +99,8 @@ D.orders.push({t,u:D.me.name,it,tot:cartT(),pay:S.pay,ps:S.pay=='cash'?'Pay at p
 
 // ---------- SUPABASE INTEGRATION ----------
 // Replace both placeholders with your own Project URL and Publishable key.
-const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
-const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE';
+const SUPABASE_URL = 'https://ybtgehddavgimkrnzbqe.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9ikyONV6ui8glRAiodD1uQ_ZT5K9lZr';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let realtimeChannel = null;
 const dbError = (err) => { console.error(err); toast(err?.message || 'Database request failed', true); };
