@@ -2,6 +2,7 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script><script>tailwind.config={theme:{extend:{colors:{orange:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857'},amber:{50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6'}}}}}</script>
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{background:#f0fdf4;color:#022c22;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.fade{animation:f .3s}@keyframes f{from{opacity:0;transform:translateY(8px)}}.card{background:#fff;border-radius:1rem;box-shadow:0 1px 3px #0f172a14,0 6px 18px #0f172a0a}.b{border-radius:.75rem;padding:.5rem 1rem;font-weight:600;font-size:.875rem;transition:.2s}.bp{background:#059669;color:#fff}.bp:hover{background:#047857}.bs{background:#064e3b;color:#fff}.bg-\[\#0f172a\]{background:#064e3b!important}.bo{border:1px solid #cbd5e1;background:#fff}.bo:hover{background:#f1f5f9}.in{border:1px solid #cbd5e1;border-radius:.75rem;padding:.5rem .75rem;width:100%;background:#fff}.bd{padding:.15rem .6rem;border-radius:99px;font-size:.72rem;font-weight:700}</style></head>
 <body><div id="app"></div><div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const K='sc_v1',ST=['Placed','Confirmed','Preparing','Ready','Completed'],LB=['Order Placed','Confirmed','Preparing','Ready for Pickup','Completed'];
 const BC={Placed:'bg-blue-100 text-blue-700',Confirmed:'bg-indigo-100 text-indigo-700',Preparing:'bg-amber-100 text-amber-700',Ready:'bg-green-100 text-green-700',Completed:'bg-slate-200 text-slate-700',Rejected:'bg-red-100 text-red-700'};
@@ -16,7 +17,7 @@ orders:[],fb:[{u:'Ananya',r:5,t:'Dosa was crisp and the token system saved me 15
 staff:[{n:'Lakshmi',r:'Head Cook'},{n:'Manjunath',r:'Counter'}],hist:[8200,9100,7600,10400,9800,5200,4100,8700,9300,8900,10100,9600,5400,4300,8400,9000,9700,10800,10200,5600,4500,8800,9400,9100,10500,9900,5800,4700,9200,9600],
 sold:{1:210,2:180,3:150,4:120,5:300,6:90,7:420,8:260,9:95,10:70,11:25},me:null,prof:{}});
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}D=D||seed();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const save=()=>{}; // Supabase is the source of truth; do not persist application data in localStorage.
 window.addEventListener('storage',e=>{if(e.key===K){try{D=JSON.parse(e.newValue);R()}catch(x){}}});
 const S={v:D.me?D.me.role:'landing',tab:null,cart:{},cat:'All',q:'',pay:'cash',paid:false,last:null,trk:'',ed:null,rng:7,rating:5};
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=id=>document.getElementById(id),m=n=>'₹'+n;
@@ -39,18 +40,11 @@ function landing(){return`<div class="bg-[#0f172a] text-white"><div class="max-w
 <h2 class="text-2xl font-bold text-center mt-12">How It Works</h2><div class="grid md:grid-cols-3 gap-4 mt-6">${['Browse Menu','Place Your Order','Collect Your Food Using Your Token'].map((s,i)=>`<div class="card p-5 text-center"><div class="w-10 h-10 mx-auto rounded-full bg-orange-500 text-white font-bold grid place-items-center">${i+1}</div><b class="block mt-2">${s}</b></div>`).join('')}</div>
 <h2 class="text-2xl font-bold text-center mt-12">Benefits</h2><div class="grid sm:grid-cols-3 gap-4 mt-6">${['Less food wastage through demand insights','Faster billing and digital payments','Real-time inventory and low-stock alerts'].map(b=>`<div class="card p-5 text-sm">✅ ${b}</div>`).join('')}</div></section>
 <footer class="bg-[#0f172a] text-slate-300 text-sm text-center p-6">Nagarjuna College of Engineering and Technology, Devanahalli, Bengaluru · canteen@nagarjunacollege.edu (demo)</footer>`}
-function login(){const c=(r,ic,t,f)=>`<div class="card p-5"><div class="text-3xl">${ic}</div><b class="block my-2">${t}</b>${f}<button class="b bp w-full mt-3" onclick="doLogin('${r}')">Continue</button></div>`;
-return`<div class="max-w-4xl mx-auto p-4 fade"><button class="b bo" onclick="go('landing')">← Back</button><h1 class="text-2xl font-bold my-4">Welcome to Smart Canteen</h1><div class="grid md:grid-cols-3 gap-4">
-${c('student','🎓','Student / Customer','<input id="ln" class="in mb-2" placeholder="Full name"><input id="le" class="in" placeholder="Email (optional)">')}
-${c('staff','👩‍🍳','Canteen Staff','<input id="sp" type="password" class="in" placeholder="PIN (demo: 1234)">')}
-${c('admin','🛠️','Admin','<input id="ap" type="password" class="in" placeholder="Password (demo: admin123)">')}</div><p class="text-xs text-slate-500 mt-4">Prototype: credentials are demo values checked in the browser and are not secure. Data is stored in this browser only.</p></div>`}
-function doLogin(r){if(r=='student'){const n=$('ln').value.trim();if(!n)return toast('Enter your name',1);D.me={role:r,name:n};D.prof={name:n,email:$('le').value.trim(),phone:''}}
-else if(r=='staff'){if($('sp').value!='1234')return toast('Wrong PIN',1);D.me={role:r,name:'Canteen Staff'}}else{if($('ap').value!='admin123')return toast('Wrong password',1);D.me={role:r,name:'Admin'}}
-save();toast('Welcome, '+D.me.name);go(r)}
+function login(){return`<div class="max-w-md mx-auto p-4 fade"><button class="b bo" onclick="go('landing')">← Back</button><div class="card p-6 mt-4"><h1 class="text-2xl font-bold mb-2">Smart Canteen Login</h1><p class="text-sm text-slate-500 mb-4">Sign in or create a student account. Staff and admin accounts must be assigned by an admin.</p><label class="text-sm font-semibold">Full name (for new account)</label><input id="authName" class="in mb-3" placeholder="Your full name"><label class="text-sm font-semibold">Email</label><input id="authEmail" type="email" class="in mb-3" placeholder="name@example.com"><label class="text-sm font-semibold">Password</label><input id="authPassword" type="password" class="in mb-4" placeholder="At least 6 characters"><div class="grid grid-cols-2 gap-2"><button class="b bp" onclick="authAction('signup')">Create account</button><button class="b bs" onclick="authAction('signin')">Sign in</button></div><p class="text-xs text-slate-500 mt-4">Your access level is assigned securely in the database. Do not select your own staff or admin role.</p></div></div>`}
 function grid(){const q=S.q.toLowerCase();const l=D.menu.filter(x=>(S.cat=='All'||x.c==S.cat)&&(x.n+x.d).toLowerCase().includes(q));
 return l.length?l.map(x=>{const n=S.cart[x.id]||0,ok=x.a&&x.s>0;return`<div class="card overflow-hidden ${ok?'':'opacity-60'}"><div class="h-28 grid place-items-center text-6xl bg-gradient-to-br from-orange-300 to-amber-100 relative">${x.e}${ok?'':'<span class="bd bg-red-600 text-white absolute top-2 right-2">Out of Stock</span>'}</div><div class="p-4"><div class="flex justify-between"><b>${e(x.n)}</b><b class="text-orange-600">${m(x.p)}</b></div><p class="text-xs text-slate-500 h-8">${e(x.d)}</p>${!ok?'<button class="b bo w-full mt-2" disabled>Unavailable</button>':n?`<div class="flex items-center justify-between mt-2"><button class="b bo" onclick="add(${x.id},-1)">−</button><b>${n}</b><button class="b bp" onclick="add(${x.id},1)">+</button></div>`:`<button class="b bp w-full mt-2" onclick="add(${x.id},1)">Add to Cart</button>`}</div></div>`}).join(''):'<p class="col-span-full text-center text-slate-500 py-10">No items found.</p>'}
 function add(id,d){const x=item(id),n=(S.cart[id]||0)+d;if(d>0&&n>x.s)return toast('Only '+x.s+' left',1);if(n<=0)delete S.cart[id];else S.cart[id]=n;if(S.tab=='menu'){$('grid').innerHTML=grid();$('cb').textContent=cartN()?`View Cart (${cartN()}) · ${m(cartT())}`:'Cart is empty'}else R()}
-const mine=()=>D.orders.filter(o=>o.u==D.me.name).sort((a,b)=>b.ts-a.ts);
+const mine=()=>D.orders.filter(o=>o.user_id===D.me?.id).sort((a,b)=>b.ts-a.ts);
 const stepper=o=>o.st=='Rejected'?`<p class="text-red-600 font-semibold">This order was rejected by the canteen. Stock has been restored.</p>`:`<div class="flex items-start mt-3">${ST.map((s,i)=>{const d=i<=ST.indexOf(o.st);return`<div class="flex-1 text-center text-xs"><div class="mx-auto w-8 h-8 rounded-full grid place-items-center font-bold ${d?'bg-orange-500 text-white':'bg-slate-200'}">${d?'✓':i+1}</div><div class="mt-1 ${d?'font-bold':'text-slate-500'}">${LB[i]}</div></div>`}).join('')}</div>`;
 const oc=(o,acts)=>`<div class="card p-4"><div class="flex flex-wrap items-center gap-2"><b class="text-xl text-orange-600">${o.t}</b>${badge(o.st)}<span class="text-xs text-slate-500">${new Date(o.ts).toLocaleString()} · ${e(o.u)}</span><b class="ml-auto">${m(o.tot)}</b></div><p class="text-sm mt-1">${o.it.map(i=>`${i.q}× ${e(i.n)}`).join(', ')}</p><p class="text-xs text-slate-500">Payment: ${o.pay.toUpperCase()} · ${e(o.ps)}</p>${acts||''}</div>`;
 const NEXT={Placed:['Confirmed','Accept'],Confirmed:['Preparing','Start Preparing'],Preparing:['Ready','Mark Ready'],Ready:['Completed','Complete']};
@@ -102,5 +96,93 @@ for(const[i,q]of l){const x=item(i);if(!x||!x.a||x.s<q)return toast((x?x.n:'An i
 const act=new Set(D.orders.filter(o=>!['Completed','Rejected'].includes(o.st)).map(o=>o.t));let t;do{D.ctr++;t='T'+D.ctr}while(act.has(t));
 const it=l.map(([i,q])=>{const x=item(i);x.s-=q;if(x.s<=0)x.a=false;D.sold[i]=(D.sold[i]||0)+q;return{id:+i,n:x.n,q,p:x.p}});
 D.orders.push({t,u:D.me.name,it,tot:cartT(),pay:S.pay,ps:S.pay=='cash'?'Pay at pickup':'Paid (simulated)',st:'Placed',ts:Date.now()});S.cart={};S.paid=false;S.last=t;save();toast('Order placed: '+t);tab('conf')}
-R();
+
+// ---------- SUPABASE INTEGRATION ----------
+// Replace both placeholders with your own Project URL and Publishable key.
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
+const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let realtimeChannel = null;
+const dbError = (err) => { console.error(err); toast(err?.message || 'Database request failed', true); };
+const toMenu = x => ({id:x.id,n:x.name,c:x.category,p:x.price,e:x.emoji,d:x.description,s:x.stock,a:x.available});
+const toOrder = (o, items=[]) => ({t:o.token,u:o.customer_name,it:items.map(i=>({id:i.menu_item_id,n:i.name,q:i.quantity,p:i.unit_price})),tot:o.total,pay:o.payment_method,ps:o.payment_status==='paid_cash'?'Paid in cash':o.payment_status==='paid_simulated'?'Paid (simulated)':'Pay at pickup',st:o.status,ts:new Date(o.created_at).getTime(),user_id:o.user_id});
+async function refreshData(){
+  const [menuRes,orderRes,fbRes,profileRes,itemsRes]=await Promise.all([
+    sb.from('menu_items').select('*').order('id'),
+    sb.from('orders').select('*').order('created_at',{ascending:false}),
+    sb.from('feedback').select('*').order('created_at',{ascending:false}),
+    sb.from('profiles').select('*').eq('id',(await sb.auth.getUser()).data.user.id).single(),
+    sb.from('order_items').select('*')
+  ]);
+  for(const r of [menuRes,orderRes,fbRes,profileRes,itemsRes]) if(r.error) throw r.error;
+  D.menu=menuRes.data.map(toMenu);
+  const byOrder={}; itemsRes.data.forEach(i=>(byOrder[i.order_id]??=[]).push(i));
+  D.orders=orderRes.data.map(o=>toOrder(o,byOrder[o.id]||[]));
+  D.fb=fbRes.data.map(f=>({u:'Customer',r:f.rating,t:f.comment}));
+  D.prof={name:profileRes.data.full_name,email:(await sb.auth.getUser()).data.user.email||'',phone:profileRes.data.phone||''};
+  D.me={role:profileRes.data.role,name:profileRes.data.full_name||'Customer',id:profileRes.data.id,email:(await sb.auth.getUser()).data.user.email};
+  D.sold={}; itemsRes.data.forEach(i=>{if(i.menu_item_id)D.sold[i.menu_item_id]=(D.sold[i.menu_item_id]||0)+i.quantity});
+}
+async function initSupabase(){
+  if(SUPABASE_URL.includes('PASTE_')||SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')){
+    $('app').innerHTML='<div class="max-w-xl mx-auto card p-6 mt-10"><h2 class="text-xl font-bold">Connect Supabase</h2><p class="mt-2">Edit this HTML file and replace SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY with your project values, then save and reload.</p></div>';return;
+  }
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(session){await refreshData();S.v=D.me.role;startRealtime();}else{S.v='landing';}
+    R();
+    sb.auth.onAuthStateChange(async(_event,session)=>{
+      if(!session){D.me=null;S.v='landing';R();return;}
+      try{await refreshData();S.v=D.me.role;startRealtime();R();}catch(err){dbError(err);}
+    });
+  }catch(err){dbError(err);$('app').innerHTML='<div class="card p-6 m-4">Could not load your Supabase data. Check your project URL, publishable key, SQL setup, and browser console. '+e(err.message)+'</div>';}
+}
+async function authAction(mode){
+  const name=$('authName')?.value.trim()||'',email=$('authEmail')?.value.trim()||'',password=$('authPassword')?.value||'';
+  if(!email||!password)return toast('Enter your email and password',true);
+  if(mode==='signup'&&!name)return toast('Enter your full name to create an account',true);
+  try{
+    let result;
+    if(mode==='signup') result=await sb.auth.signUp({email,password,options:{data:{full_name:name}}});
+    else result=await sb.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    if(mode==='signup'&&!result.data.session){toast('Account created. Verify your email, then sign in.');return;}
+    if(result.data.session){await refreshData();S.v=D.me.role;S.tab=null;startRealtime();R();toast('Welcome, '+D.me.name);}
+  }catch(err){dbError(err);}
+}
+function startRealtime(){
+  if(realtimeChannel)sb.removeChannel(realtimeChannel);
+  realtimeChannel=sb.channel('smart-canteen-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'orders'},async()=>{try{await refreshData();R();}catch(err){console.error(err);}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'menu_items'},async()=>{try{await refreshData();R();}catch(err){console.error(err);}})
+    .subscribe();
+}
+window.doLogin=()=>go('login');
+window.out=async()=>{try{if(realtimeChannel)await sb.removeChannel(realtimeChannel);await sb.auth.signOut();D.me=null;S.cart={};S.v='landing';R();}catch(err){dbError(err);}};
+window.place=async()=>{
+  const items=Object.entries(S.cart).filter(([id,qty])=>qty>0).map(([id,qty])=>({id:Number(id),qty:Number(qty)}));
+  if(!items.length)return toast('Cart is empty',true);
+  if(S.pay!=='cash'&&!S.paid)return toast('Complete the payment step first',true);
+  if(S.pay==='upi'&&!$('upi').value.includes('@'))return toast('Enter a valid UPI ID',true);
+  try{const {data:token,error}=await sb.rpc('place_order',{p_items:items,p_method:S.pay});if(error)throw error;S.cart={};S.paid=false;S.last=token;await refreshData();toast('Order placed: '+token);tab('conf');}catch(err){dbError(err);}
+};
+window.setSt=async(token,status)=>{try{const {error}=await sb.rpc('set_order_status',{p_token:token,p_status:status});if(error)throw error;await refreshData();toast(token+' → '+status);R();}catch(err){dbError(err);}};
+window.tog=async(id)=>{try{const x=item(id);const {error}=await sb.rpc('set_availability',{p_id:id,p_available:!x.a});if(error)throw error;await refreshData();toast(x.n+' availability updated');R();}catch(err){dbError(err);}};
+window.setStock=async(id)=>{const v=parseInt($('st'+id).value,10);if(!Number.isInteger(v)||v<0)return toast('Invalid stock',true);try{const {error}=await sb.from('menu_items').update({stock:v,available:v>0}).eq('id',id);if(error)throw error;await refreshData();toast('Stock updated');R();}catch(err){dbError(err);}};
+window.saveFood=async()=>{const name=$('fn').value.trim(),price=parseInt($('fp').value,10),stock=parseInt($('fs').value,10),category=$('fc').value,emoji=$('fe').value||'🍽️';if(!name||!Number.isInteger(price)||price<0||!Number.isInteger(stock)||stock<0)return toast('Fill name, valid price and stock',true);const row={name,category,price,emoji,description:S.ed?item(S.ed).d:'Freshly made',stock,available:stock>0};try{let q=S.ed?sb.from('menu_items').update(row).eq('id',S.ed):sb.from('menu_items').insert(row);const {error}=await q;if(error)throw error;S.ed=null;await refreshData();toast('Menu item saved');R();}catch(err){dbError(err);}};
+window.del=async(id)=>{if(!confirm('Delete this menu item?'))return;try{const {error}=await sb.from('menu_items').delete().eq('id',id);if(error)throw error;delete S.cart[id];await refreshData();toast('Item deleted');R();}catch(err){dbError(err);}};
+window.sendFb=async()=>{const comment=$('ft').value.trim();if(!comment)return toast('Write a comment first',true);try{const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('feedback').insert({user_id:user.id,rating:S.rating,comment});if(error)throw error;await refreshData();toast('Thanks for your feedback!');R();}catch(err){dbError(err);}};
+window.addStaff=async()=>{const email=$('sn').value.trim();const role=($('sr').value.trim().toLowerCase()||'staff');if(!email||!email.includes('@'))return toast('Enter the registered staff email',true);if(!['staff','student'].includes(role))return toast('Role must be staff or student',true);try{const {error}=await sb.rpc('admin_set_role_by_email',{p_email:email,p_role:role});if(error)throw error;toast('User role updated');}catch(err){dbError(err);}};
+window.saveProfile=async()=>{const full_name=$('pn').value.trim(),phone=$('pp').value.trim();try{const {data:{user}}=await sb.auth.getUser();const {error}=await sb.from('profiles').update({full_name,phone}).eq('id',user.id);if(error)throw error;await refreshData();toast('Profile saved');R();}catch(err){dbError(err);}};
+// Admin staff management uses registered email addresses, not locally stored demo staff.
+const _oldStaffView=VIEW.admin_stf;
+VIEW.admin_stf=()=>`<div class="card p-4 mb-4"><b>Assign a registered account's role</b><p class="text-xs text-slate-500 mb-2">The user must create an account first.</p><input id="sn" type="email" class="in mb-2" placeholder="Registered user email"><select id="sr" class="in mb-2"><option value="staff">Staff</option><option value="student">Student</option></select><button class="b bp" onclick="addStaff()">Update role</button></div><p class="text-sm text-slate-500">Only the project owner should be promoted to admin directly in Supabase SQL Editor.</p>`;
+VIEW.student_prof=()=>`<div class="card p-4 max-w-lg grid gap-2"><h3 class="font-bold">Profile</h3><input id="pn" class="in" value="${e(D.prof.name)}" placeholder="Name"><input id="pp" class="in" value="${e(D.prof.phone)}" placeholder="Phone"><button class="b bp" onclick="saveProfile()">Save</button><p class="text-xs text-slate-500">${mine().length} orders placed</p></div>`;
+// Current user orders are keyed by immutable auth user ID, not display name.
+const _oldMine=mine;
+// Replace the old display-name filter used by student order history.
+window.mine=()=>D.orders.filter(o=>o.user_id===D.me?.id).sort((a,b)=>b.ts-a.ts);
+// Run first load only after the Supabase client and integration functions are ready.
+initSupabase();
+
 </script></body></html>
